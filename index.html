@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F7FAFC">
+<title>石川県｜アンケート サンプル数シミュレーター</title>
+<style>
+:root{color-scheme:light;--ink:#23323c;--teal:#136e69;--mint:#e5f7f3;--line:#d9e2e4;--muted:#50616a}
+*{box-sizing:border-box}body{margin:0;background:#f7fafb;color:var(--ink);font:16px/1.5 "Noto Sans JP",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}.bar,main{max-width:1240px;margin:auto;padding-inline:clamp(14px,3vw,40px)}.bar{padding-block:15px}h1{font-size:clamp(1.08rem,2.2vw,1.42rem);margin:0}h2{font-size:1.03rem;margin:0}main{padding-block:20px}
+.layout{display:grid;grid-template-columns:minmax(320px,0.9fr) minmax(0,1.4fr);gap:18px;align-items:start}.panel,.box,details{border:1px solid var(--line);background:white;border-radius:9px}.panel,.tabletop,details{padding:16px 18px}.result{min-width:0;display:grid;gap:10px}.box{overflow:hidden}.field{margin:14px 0 0}fieldset{min-width:0;border:0;padding:0}.fieldname,legend{font-size:.9rem;font-weight:700}legend{padding:0}.title,.row2,.cityactions{display:flex;align-items:center;justify-content:space-between;gap:8px}.tools,.groupings,.range{display:flex;align-items:center;gap:10px}.cityactions{margin:4px 0 8px}.cityactions span,.hint,.sub,.note,.ends{font-size:.83rem;color:var(--muted)}.citygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 8px}.check{display:flex;align-items:center;gap:6px;min-height:33px;cursor:pointer;font-size:.92rem}.check input{margin:0;width:16px;height:16px;accent-color:var(--teal);flex-shrink:0}select,button,input{font:inherit}select,button{border:1px solid #b8c8cb;border-radius:5px;background:white;color:var(--ink);padding:5px 10px}select{min-height:38px}.range select{width:100%;min-width:0}.range,.groupings{margin-top:5px}button{cursor:pointer;font-size:.84rem;font-weight:600;color:var(--teal)}button:hover{background:var(--mint)}button:disabled{opacity:.45;cursor:default}.tools{gap:5px}.tools button{padding:3px 8px}.divider{border-top:1px solid var(--line);padding-top:12px}.readout{color:var(--teal);font-weight:700}input[type=range]{width:100%;accent-color:var(--teal);margin:4px 0 0}.ends{display:flex;justify-content:space-between}.hint,.sub{margin:4px 0 0}.note{padding:8px 18px;margin:0}.tblwrap{max-height:65vh;overflow:auto}table{width:100%;border-collapse:separate;border-spacing:0}th,td{text-align:right;padding:8px 14px;border-top:1px solid var(--line);white-space:nowrap}th:first-child{text-align:left;white-space:normal}thead th{position:sticky;top:0;z-index:1;font-size:.84rem;background:#f2f6f7}tbody th{font-weight:500}tbody td:last-child{font-weight:700;color:var(--teal)}tfoot{background:var(--mint);font-weight:700}.detailsrow th,.detailsrow td{font-size:.84rem;background:#fafcfc}.detailsrow th{padding-left:26px}.citytoggle{padding:3px 7px;font-size:.77rem;margin-left:8px}.empty{padding:15px 18px;color:var(--muted)}details{padding-block:11px}details summary{cursor:pointer;font-weight:650;font-size:.92rem}#method{margin-top:14px}details p{font-size:.88rem;color:var(--muted)}.chart{display:grid;gap:6px;margin-top:12px}.barrow{display:grid;grid-template-columns:88px 1fr 78px;align-items:center;gap:8px;font-size:.86rem}.barrow strong{text-align:right}.track{height:7px;background:#ecf1f2}.fill{height:100%;background:#99d6c9}.current .fill{background:var(--teal)}a{color:var(--teal)}:focus-visible{outline:3px solid #258d86;outline-offset:2px}[hidden]{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.citygrid{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.tblwrap{max-height:none}.check{min-height:36px}main{padding-block:12px}.panel,.tabletop,details{padding-inline:13px}th,td{padding:8px 10px}table{font-size:.9rem}}
+</style></head><body>
+<header><div class="bar"><h1>石川県｜アンケートサンプル数シミュレーター</h1></div></header>
+<main><div class="layout"><section class="box panel" aria-labelledby="settings"><div class="title"><h2 id="settings">調査条件</h2></div>
+<fieldset class="field"><legend>対象市町</legend><div class="cityactions"><span id="selectedCount"></span><div class="tools"><button type="button" id="allCities">全選択</button><button type="button" id="clearCities">全解除</button></div></div><div class="citygrid" id="cityList"></div></fieldset>
+<fieldset class="field"><legend>対象年齢</legend><div class="range"><select aria-label="対象年齢の下限" id="minAge"></select><span>〜</span><select aria-label="対象年齢の上限" id="maxAge"></select></div></fieldset>
+<div class="field divider wide"><div class="row2"><label class="fieldname" for="margin">許容誤差</label><output class="readout" id="errorVal" for="margin"></output></div><input id="margin" type="range" min="5" max="50" step="5" value="5"><div class="ends"><span>±5%</span><span>±50%</span></div><p class="hint" id="errorHint"></p></div>
+<fieldset class="field divider wide"><legend>市町内の集計区分</legend><div class="groupings"><label class="check"><input id="bySex" type="checkbox">男女別</label><label class="check"><input id="byAge" type="checkbox">年齢別</label></div><p class="hint">両方選ぶと、男女と年齢の組み合わせごとに算出します。</p></fieldset>
+<div class="field wide" id="agesField" hidden><label class="fieldname" for="width">年齢の区切り方</label><select id="width"><option value="10">10歳刻み</option><option value="5">5歳刻み</option><option value="3">3区分（0〜14、15〜64、65歳以上）</option></select></div></section>
+<section class="result" aria-label="試算結果"><div class="box"><div class="tabletop"><div class="title"><h2>市町別の回収目標</h2><button type="button" id="csv">CSV保存</button></div><p class="sub" aria-live="polite" id="status"></p></div>
+<div class="tblwrap" id="tableWrap" tabindex="0" aria-label="市町別の回収目標"><table><thead><tr><th scope="col">市町</th><th scope="col">対象人口（人）</th><th scope="col">目標（人）</th></tr></thead><tbody id="rows"></tbody><tfoot id="totals"></tfoot></table></div><p class="empty" id="empty" hidden>対象市町を選択してください。</p><p class="note" id="comparison"></p><p class="note" id="exception" hidden></p></div>
+<details id="compareBox"><summary>許容誤差別の回収目標</summary><div class="chart" id="chart"></div></details></section></div>
+<details id="method"><summary>計算方法・人口データの出典</summary>
+<p><b>推定の対象</b>　「満足」と答える人の割合など、回答割合の目安です。各区分で住民を単純無作為に重複なく抽出することを仮定し、信頼水準95%（z = 1.96）、必要数が最大になる想定割合 p = 0.5 を使います。自由参加のQRアンケートなどでは回答者の偏りがあり、件数を満たしても同じ精度は保証されません。</p>
+<p><b>計算式</b>　必要数 n = N × z²p(1−p) ÷ { (N−1)e² + z²p(1−p) }。N は区分の人口、e は許容誤差（±5ポイントなら0.05）です。有限母集団補正を適用して各区分で小数点以下を切り上げます。人口0人の区分は0人です。正規近似による調査設計の目安のため、必要数が少ない場合や割合が極端な場合は精度が下がります。</p>
+<p><b>区分を組み合わせる場合</b>　各区分の目標を足し上げます。95%は各区分を個別に推定するときの信頼水準です。人口に対する抽出率が区分ごとに異なるため、調査後に全体の割合を求める場合は、区分別の回答割合を人口構成比で加重平均します。</p>
+<p><b>人口データ</b>　総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」2026年1月1日現在、表26-04「【総計】市区町村別年齢階級別人口」（2026年7月29日公表）。日本人住民・外国人住民を含む石川県19市町の5歳階級を収録しています。100歳以上は一括です。男女別では原表の男・女の欄を使い、それ以外では総計欄を使います。 <a href="https://www.e-stat.go.jp/stat-search/files?stat_infid=000040479050&amp;layout=datalist" target="_blank" rel="noopener">e-Statで原表を見る</a></p></details></main>
+<script type="application/json" id="dataset">{"金沢市":{"計":[13732,17161,19430,21023,25626,22898,22044,23392,26552,31015,37149,30518,27185,25229,25506,31246,20194,12344,7039,2290,374],"男":[6880,8746,9972,10777,13473,11768,11344,11807,13286,15599,18594,15022,13131,12004,11858,13890,8364,4349,1863,417,44],"女":[6852,8415,9458,10246,12151,11130,10700,11585,13266,15416,18555,15496,14054,13225,13648,17356,11830,7995,5176,1873,330]},"七尾市":{"計":[860,1243,1650,1930,1886,1651,1618,1726,2109,2787,3413,2937,3153,3400,3948,4689,2905,1904,1146,385,50],"男":[423,677,867,983,905,901,845,918,1116,1449,1771,1481,1549,1680,1862,2151,1248,662,287,69,5],"女":[437,566,783,947,981,750,773,808,993,1338,1642,1456,1604,1720,2086,2538,1657,1242,859,316,45]},"小松市":{"計":[3547,4283,4746,5012,5411,5435,5488,5554,5905,6963,8357,7088,6502,5748,6017,7782,5274,3234,1757,575,94],"男":[1800,2232,2422,2513,2892,3105,3002,2879,3136,3575,4276,3486,3175,2728,2797,3516,2233,1214,503,127,8],"女":[1747,2051,2324,2499,2519,2330,2486,2675,2769,3388,4081,3602,3327,3020,3220,4266,3041,2020,1254,448,86]},"輪島市":{"計":[265,391,498,649,592,490,499,598,793,1035,1219,1173,1454,1704,1963,2411,1550,1220,775,283,53],"男":[127,212,252,351,328,272,264,319,420,582,646,589,742,864,975,1084,620,438,213,56,9],"女":[138,179,246,298,264,218,235,279,373,453,573,584,712,840,988,1327,930,782,562,227,44]},"珠洲市":{"計":[129,196,244,296,315,258,256,260,375,532,611,674,726,832,1184,1335,932,663,434,139,29],"男":[57,90,126,137,175,142,151,150,222,280,329,364,391,394,594,617,375,208,109,24,3],"女":[72,106,118,159,140,116,105,110,153,252,282,310,335,438,590,718,557,455,325,115,26]},"加賀市":{"計":[1477,1918,2320,2639,2836,2641,2464,2615,3116,3709,4810,4193,4114,4045,4488,5672,3587,2367,1340,451,57],"男":[776,1001,1203,1335,1412,1423,1307,1352,1574,1957,2466,2127,1968,1897,2030,2522,1471,849,334,69,6],"女":[701,917,1117,1304,1424,1218,1157,1263,1542,1752,2344,2066,2146,2148,2458,3150,2116,1518,1006,382,51]},"羽咋市":{"計":[430,527,669,728,806,678,675,742,897,1179,1484,1307,1241,1364,1634,1989,1378,862,512,196,21],"男":[215,257,346,352,411,344,346,391,456,607,766,677,604,643,778,940,585,313,123,32,1],"女":[215,270,323,376,395,334,329,351,441,572,718,630,637,721,856,1049,793,549,389,164,20]},"かほく市":{"計":[1684,1738,1658,1545,1755,1900,2127,2092,2022,2231,2800,2437,2129,1840,2083,2693,1768,1114,610,169,25],"男":[857,893,851,799,917,975,1094,1079,1037,1095,1409,1207,1078,898,969,1246,727,413,153,26,2],"女":[827,845,807,746,838,925,1033,1013,985,1136,1391,1230,1051,942,1114,1447,1041,701,457,143,23]},"白山市":{"計":[3995,5016,5208,5543,5486,5076,5472,6152,6819,7866,9081,7282,6497,6521,7256,8460,5154,2978,1628,542,93],"男":[2040,2537,2620,2788,2896,2707,2840,3168,3521,4067,4594,3663,3126,3094,3412,3927,2286,1112,449,102,10],"女":[1955,2479,2588,2755,2590,2369,2632,2984,3298,3799,4487,3619,3371,3427,3844,4533,2868,1866,1179,440,83]},"能美市":{"計":[1802,2045,2342,2592,2871,2915,2526,2518,2891,3451,4389,3376,2875,2534,2653,3319,2262,1342,729,233,40],"男":[936,1061,1212,1320,1583,1657,1346,1329,1457,1765,2245,1698,1407,1245,1239,1524,954,514,201,53,3],"女":[866,984,1130,1272,1288,1258,1180,1189,1434,1686,2144,1678,1468,1289,1414,1795,1308,828,528,180,37]},"野々市市":{"計":[2275,2577,2819,2974,3725,3573,3453,3424,3855,4301,4666,3316,2664,2320,2556,2958,1778,996,475,171,29],"男":[1181,1358,1448,1592,2208,1919,1767,1765,1996,2187,2408,1613,1309,1076,1158,1387,739,378,121,24,2],"女":[1094,1219,1371,1382,1517,1654,1686,1659,1859,2114,2258,1703,1355,1244,1398,1571,1039,618,354,147,27]},"川北町":{"計":[241,263,351,436,384,266,276,298,349,425,573,425,318,305,310,367,199,158,93,30,4],"男":[119,146,187,233,215,136,135,156,178,205,286,211,155,148,159,180,86,56,26,8,1],"女":[122,117,164,203,169,130,141,142,171,220,287,214,163,157,151,187,113,102,67,22,3]},"津幡町":{"計":[1368,1608,1776,1905,1833,1851,1969,2047,2143,2420,3043,2877,2738,2326,2166,2337,1484,933,523,162,26],"男":[725,870,909,984,950,942,1027,1054,1084,1217,1516,1376,1340,1170,1057,1063,611,345,136,34,3],"女":[643,738,867,921,883,909,942,993,1059,1203,1527,1501,1398,1156,1109,1274,873,588,387,128,23]},"内灘町":{"計":[708,1003,1223,1236,1401,1152,1089,1142,1446,1775,2172,1812,1639,1549,1598,1871,1319,717,369,107,14],"男":[366,527,634,642,730,586,565,565,727,878,1090,886,779,756,766,813,561,275,110,11,2],"女":[342,476,589,594,671,566,524,577,719,897,1082,926,860,793,832,1058,758,442,259,96,12]},"志賀町":{"計":[234,380,567,651,622,503,494,572,713,926,1237,1083,1110,1384,1680,2086,1261,916,525,161,35],"男":[121,198,284,311,349,292,266,297,353,491,683,567,533,677,792,1007,543,325,145,34,3],"女":[113,182,283,340,273,211,228,275,360,435,554,516,577,707,888,1079,718,591,380,127,32]},"宝達志水町":{"計":[194,321,363,449,523,456,425,449,497,666,906,825,822,814,978,1252,763,517,296,102,19],"男":[109,165,185,206,269,241,231,247,257,355,462,412,424,395,441,613,327,205,80,16,1],"女":[85,156,178,243,254,215,194,202,240,311,444,413,398,419,537,639,436,312,216,86,18]},"中能登町":{"計":[385,579,666,760,700,527,553,731,793,1006,1273,1049,1049,1110,1245,1578,1013,683,394,141,23],"男":[229,301,362,391,376,288,285,380,407,527,641,536,530,555,584,758,427,264,106,23,1],"女":[156,278,304,369,324,239,268,351,386,479,632,513,519,555,661,820,586,419,288,118,22]},"穴水町":{"計":[118,149,158,219,201,181,187,203,237,366,401,414,456,580,710,814,523,394,243,74,18],"男":[57,91,93,107,94,95,108,122,124,199,222,209,237,285,362,393,221,122,56,12,1],"女":[61,58,65,112,107,86,79,81,113,167,179,205,219,295,348,421,302,272,187,62,17]},"能登町":{"計":[178,287,352,439,390,337,370,453,518,733,829,819,902,1244,1494,1729,1141,823,534,160,23],"男":[88,166,161,232,224,203,204,248,294,406,427,419,460,623,744,834,454,280,134,29,3],"女":[90,121,191,207,166,134,166,205,224,327,402,400,442,621,750,895,687,543,400,131,20]}}</script><script>
+'use strict';
+const data=JSON.parse(document.getElementById('dataset').textContent);
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ja-JP');
+const cities=Object.keys(data);
+const cityInputs=cities.map(city=>{
+ const label=document.createElement('label'),input=document.createElement('input');
+ label.className='check';input.type='checkbox';input.value=city;input.checked=true;
+ label.append(input,city);$('cityList').append(label);return input;
+});
+const expanded=new Set();
+function setCities(checked){for(const input of cityInputs)input.checked=checked;render()}
+$('allCities').addEventListener('click',()=>setCities(true));
+$('clearCities').addEventListener('click',()=>setCities(false));
+for(let i=0;i<=20;i++){
+ $('minAge').add(new Option(i*5+'歳',i));
+ $('maxAge').add(new Option(i===20?'上限なし':(i*5+4)+'歳',i));
+}
+$('maxAge').value=20;
+function countNeeded(N,e){
+ if(N<=1)return N;
+ const v=1.96**2*0.25;
+ return Math.ceil(N*v/((N-1)*e**2+v));
+}
+function ageLabel(lo,hi){return hi===20?(lo===0?'全年齢':lo*5+'歳以上'):lo*5+'〜'+(hi*5+4)+'歳'}
+function ageBands(lo,hi,split,width){
+ const bands=[];
+ for(let age=lo;age<=hi;age++){
+  let key=0;
+  if(split)key=width===3?(age<3?0:age<13?1:2):Math.floor(age*5/width);
+  if(!bands.length||bands.at(-1).key!==key)bands.push({key,lo:age,hi:age});else bands.at(-1).hi=age;
+ }
+ return bands;
+}
+function sumBand(cityNames,sex,lo,hi){
+ let total=0;
+ for(const city of cityNames) for(let i=lo;i<=hi;i++)total+=data[city][sex][i];
+ return total;
+}
+function makeRows(city,bands,perSex,perAge){
+ const rows=[];
+ for(const b of bands)for(const sex of (perSex?['男','女']:['計'])){
+  const labels=[];
+  if(perAge) labels.push(ageLabel(b.lo,b.hi));
+  if(perSex) labels.push(sex==='男'?'男性':'女性');
+  rows.push({label:labels.join(' ／ ')||'対象者全体',N:sumBand([city],sex,b.lo,b.hi)});
+ }
+ return rows;
+}
+function appendRow(container,values){
+ const tr=document.createElement('tr');
+ values.forEach((value,i)=>{const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=value;tr.append(cell)});
+ container.append(tr);return tr;
+}
+let exportData=[];
+function render(){
+ const names=cityInputs.filter(input=>input.checked).map(input=>input.value);
+ $('selectedCount').textContent=names.length+' / 19 市町を選択';
+ const lo=Number($('minAge').value),hi=Number($('maxAge').value);
+ for(const opt of $('minAge').options)opt.disabled=Number(opt.value)>hi;
+ for(const opt of $('maxAge').options)opt.disabled=Number(opt.value)<lo;
+ const perSex=$('bySex').checked,perAge=$('byAge').checked;
+ $('agesField').hidden=!perAge;
+ const pct=Number($('margin').value),e=pct/100,err='±'+pct+'%';
+ $('errorVal').textContent=err;
+ $('margin').setAttribute('aria-valuetext','プラスマイナス'+pct+'ポイント');
+ $('errorHint').textContent='回答割合が50%なら、'+(50-pct)+'〜'+(50+pct)+'%に相当します。';
+ const bands=ageBands(lo,hi,perAge,Number($('width').value));
+ const ages=ageLabel(lo,hi),rows=[],frag=document.createDocumentFragment();
+ let N=0,target=0;
+ $('rows').replaceChildren();$('totals').replaceChildren();$('chart').replaceChildren();
+ const hasCities=names.length>0;
+ $('empty').hidden=hasCities;$('tableWrap').hidden=!hasCities;
+ $('csv').disabled=!hasCities;$('compareBox').hidden=!hasCities;
+ $('comparison').hidden=names.length<2&&!perSex&&!perAge;
+ $('exception').hidden=true;
+ $('status').textContent=hasCities?ages+' ／ 許容誤差 '+err+' ／ 信頼水準 95%':'';
+ exportData=[['人口基準日','市町','対象年齢','行種別','集計区分','人口','必要有効回答数','許容誤差（±ポイント）','信頼水準（%）']];
+ if(!hasCities){$('comparison').hidden=true;return}
+ for(const city of names){
+  const group=makeRows(city,bands,perSex,perAge);
+  rows.push(...group);
+  const cityN=group.reduce((n,r)=>n+r.N,0);
+  const cityTarget=group.reduce((n,r)=>n+countNeeded(r.N,e),0);
+  N+=cityN;target+=cityTarget;
+  const tr=appendRow(frag,[city,fmt(cityN),fmt(cityTarget)]);
+  exportData.push(['2026-01-01',city,ages,'市町計','',cityN,cityTarget,pct,95]);
+  if(perSex||perAge){
+   const btn=document.createElement('button');btn.type='button';btn.className='citytoggle';
+   btn.textContent='内訳';btn.setAttribute('aria-label',city+'の内訳');
+   btn.setAttribute('aria-expanded',String(expanded.has(city)));tr.firstChild.append(btn);
+   const children=group.map(r=>{
+    const n=countNeeded(r.N,e),child=appendRow(frag,[r.label,fmt(r.N),fmt(n)]);
+    child.className='detailsrow';child.hidden=!expanded.has(city);
+    exportData.push(['2026-01-01',city,ages,'内訳',r.label,r.N,n,pct,95]);return child;
+   });
+   btn.addEventListener('click',()=>{
+    const open=!expanded.has(city);if(open)expanded.add(city);else expanded.delete(city);
+    btn.setAttribute('aria-expanded',String(open));children.forEach(tr=>tr.hidden=!open);
+   });
+  }
+ }
+ $('rows').append(frag);appendRow($('totals'),['合計',fmt(N),fmt(target)]);
+ exportData.push(['2026-01-01','選択市町全体',ages,'合計','',N,target,pct,95]);
+ $('status').textContent+=' ／ 合計 '+fmt(target)+'人';
+ $('comparison').textContent='参考：選択した対象者をまとめて、全体の回答割合だけを推定する場合は '+fmt(countNeeded(N,e))+' 人です。';
+ const diff=sumBand(names,'計',lo,hi)-N;
+ $('exception').hidden=diff===0;
+ $('exception').textContent=diff?'原表で男女いずれにも計上されていない '+fmt(diff)+' 人を男女別の対象から除いています。':'';
+ const comparisons=[...new Set([5,10,15,20,pct])].sort((a,b)=>a-b);
+ const max=rows.reduce((sum,r)=>sum+countNeeded(r.N,.05),0);
+ $('chart').replaceChildren();
+ for(const m of comparisons){
+  const n=rows.reduce((sum,r)=>sum+countNeeded(r.N,m/100),0);
+  const item=document.createElement('div');item.className='barrow'+(m===pct?' current':'');
+  const label=document.createElement('span');label.textContent='±'+m+'%'+(m===pct?'（設定）':'');
+  const track=document.createElement('div');track.className='track';
+  const fill=document.createElement('div');fill.className='fill';fill.style.width=(max?n*100/max:0)+'%';
+  const value=document.createElement('strong');value.textContent=fmt(n)+' 人';track.append(fill);item.append(label,track,value);$('chart').append(item);
+ }
+}
+document.querySelector('.panel').addEventListener('input',render);
+$('csv').addEventListener('click',()=>{
+ const csv=exportData.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='アンケート回収目標_'+'市町別'+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+render();
+</script></body></html>
